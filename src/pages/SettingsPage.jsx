@@ -44,7 +44,7 @@ const SECTIONS = [
   },
 ];
 
-function ChangePasswordCard() {
+export function ChangePasswordCard({ title = 'Change admin password' } = {}) {
   const [currentPassword, setCurrent] = useState('');
   const [newPassword, setNew] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -70,7 +70,7 @@ function ChangePasswordCard() {
 
   return (
     <form className="card form-card" onSubmit={submit}>
-      <h2>Change admin password</h2>
+      <h2>{title}</h2>
       <p className="muted card-hint">Updates the password for your admin account. Minimum 8 characters.</p>
       <div className="form-grid">
         <div className="form-row">

@@ -120,9 +120,11 @@ function RequestRow({ item, onChange, onDelete }) {
               onClick={() => save({ notes })}>Save note</button>
             {item.source && <small className="muted">Sent from {item.source}</small>}
             <small className="muted">Received {t.abs}</small>
-            <button type="button" className="btn btn-danger btn-small bq-delete" onClick={() => onDelete(item)}>
-              <Icon name="trash" size={14} /> Delete
-            </button>
+            {onDelete && (
+              <button type="button" className="btn btn-danger btn-small bq-delete" onClick={() => onDelete(item)}>
+                <Icon name="trash" size={14} /> Delete
+              </button>
+            )}
           </div>
         </div>
       )}
@@ -130,7 +132,7 @@ function RequestRow({ item, onChange, onDelete }) {
   );
 }
 
-export function Bookings({ onCount }) {
+export function Bookings({ onCount, canDelete = true }) {
   const [items, setItems] = useState(null);
   const [counts, setCounts] = useState({});
   const [status, setStatus] = useState('new');
@@ -248,7 +250,7 @@ export function Bookings({ onCount }) {
         </div>
       ) : (
         <div className="bq-list">
-          {shown.map((item) => <RequestRow key={item.id} item={item} onChange={replace} onDelete={remove} />)}
+          {shown.map((item) => <RequestRow key={item.id} item={item} onChange={replace} onDelete={canDelete ? remove : null} />)}
         </div>
       )}
     </div>

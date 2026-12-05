@@ -3,7 +3,8 @@ import { api, getToken, setToken } from './api.js';
 import { COLLECTIONS } from './collections.js';
 import { CollectionManager } from './pages/CollectionManager.jsx';
 import { MediaLibrary } from './pages/MediaLibrary.jsx';
-import { SettingsPage } from './pages/SettingsPage.jsx';
+import { SettingsPage, ChangePasswordCard } from './pages/SettingsPage.jsx';
+import { HospitalLogins } from './pages/HospitalLogins.jsx';
 import { WebsiteContent } from './pages/WebsiteContent.jsx';
 import { Dashboard } from './pages/Dashboard.jsx';
 import { ServicesDoctors } from './pages/ServicesDoctors.jsx';
@@ -138,9 +139,23 @@ const NAV_GROUPS = [
     title: 'Hospitals',
     items: [
       { key: 'hospitals', label: 'Hospitals', icon: 'building', desc: 'Pages & details' },
+      { key: 'hospital-logins', label: 'Hospital logins', icon: 'inbox', desc: 'Each hospital’s own enquiries' },
     ],
   },
 ];
+
+// A hospital login sees only its own hospital's requests, and its password.
+const HOSPITAL_NAV = [
+  {
+    title: 'Patient requests',
+    items: [{ key: 'bookings', label: 'Bookings & Enquiries', icon: 'inbox', desc: 'Your hospital’s requests' }],
+  },
+  {
+    title: 'Account',
+    items: [{ key: 'password', label: 'Change password', icon: 'settings', desc: 'Your login' }],
+  },
+];
+const HOSPITAL_PAGES = ['bookings', 'password'];
 
 // Old page keys that now live inside another screen.
 const ALIASES = { doctors: 'services-doctors', specialities: 'services-doctors', locations: 'hospitals' };
@@ -159,7 +174,7 @@ const QUICK_ADDS = [
 ];
 
 const TITLES = Object.fromEntries(
-  NAV_GROUPS.flatMap((g) => g.items.map((i) => [i.key, i.label]))
+  [...NAV_GROUPS, ...HOSPITAL_NAV].flatMap((g) => g.items.map((i) => [i.key, i.label]))
 );
 
 export default function App() {
@@ -210,25 +225,30 @@ export default function App() {
   }
   if (!user) return <Login onLogin={setUser} />;
 
+  // A hospital login: its hospital's requests and its password, nothing else.
+  const hospital = user.hospital || '';
+  const navGroups = hospital ? HOSPITAL_NAV : NAV_GROUPS;
+  const shown = hospital && !HOSPITAL_PAGES.includes(page) ? 'bookings' : page;
+
   return (
     <div className="layout">
       <aside className="sidebar">
         <div className="sidebar-brand">
           <span className="brand-mark"><Icon name="heart" size={18} /></span>
           <div>
-            <strong>Kinder Hospitals</strong>
-            <small>Admin Portal</small>
+            <strong>{hospital ? `Kinder ${hospital}` : 'Kinder Hospitals'}</strong>
+            <small>{hospital ? 'Hospital login' : 'Admin Portal'}</small>
           </div>
         </div>
         <nav aria-label="Main navigation">
-          {NAV_GROUPS.map((group) => (
+          {navGroups.map((group) => (
             <div className="nav-group" key={group.title}>
               <span className="nav-group-title">{group.title}</span>
               {group.items.map((n) => (
                 <button
                   key={n.key}
-                  className={`nav-item${page === n.key ? ' active' : ''}`}
-                  aria-current={page === n.key ? 'page' : undefined}
+                  className={`nav-item${shown === n.key ? ' active' : ''}`}
+                  aria-current={shown === n.key ? 'page' : undefined}
                   onClick={() => setPage(n.key)}
                 >
                   <Icon name={n.icon} size={18} />
@@ -247,7 +267,7 @@ export default function App() {
         <div className="sidebar-footer">
           <button
             className="nav-item"
-            onClick={() => { setToken(''); setUser(null); }}
+            onClick={() => { setToken(''); setUser(null); setRawPage('dashboard'); }}
           >
             <Icon name="logout" size={18} />
             <span>Log out</span>
@@ -257,9 +277,9 @@ export default function App() {
 
       <div className="main-col">
         <header className="topbar">
-          <h1 className="topbar-title">{TITLES[page] || 'Dashboard'}</h1>
+          <h1 className="topbar-title">{TITLES[shown] || 'Dashboard'}</h1>
           <div className="topbar-actions">
-            <div className="quick-add-wrap">
+            {!hospital && <div className="quick-add-wrap">
               <button className="btn btn-primary" onClick={() => setQuickOpen((v) => !v)} aria-expanded={quickOpen}>
                 <Icon name="plus" size={16} /> Quick add
               </button>
@@ -275,7 +295,7 @@ export default function App() {
                   </div>
                 </>
               )}
-            </div>
+            </div>}
             {SITE_URL && (
               <a className="btn btn-ghost" href={SITE_URL} target="_blank" rel="noopener">
                 <Icon name="external" size={16} /> View website
@@ -288,8 +308,15 @@ export default function App() {
           </div>
         </header>
         <main className="content">
+          {hospital ? (
+            <>
+              {shown === 'bookings' && <Bookings onCount={setNewRequests} canDelete={false} />}
+              {shown === 'password' && <ChangePasswordCard title="Change your password" />}
+            </>
+          ) : <>
           {page === 'dashboard' && <Dashboard goTo={setPage} />}
           {page === 'bookings' && <Bookings onCount={setNewRequests} />}
+          {page === 'hospital-logins' && <HospitalLogins />}
           {page === 'website-content' && <WebsiteContent goTo={setPage} />}
           {page === 'pregnancy-content' && <WebsiteContent key="pregnancy" homepageSection="pregnancy" goTo={setPage} initialCategory="" focusSlugs={['kochi-tharattazhaku', 'kochi-wow-mom', 'kochi-water-birthing-suite']} />}
           {page === 'birthing-content' && <WebsiteContent key="birthing" homepageSection="birthing" goTo={setPage} initialCategory="" focusSlugs={['kochi-premium-birthing-centre', 'kochi-water-birthing-suite']} />}
@@ -299,6 +326,7 @@ export default function App() {
           {page === 'services-doctors' && <ServicesDoctors />}
           {page === 'hospitals' && <HospitalsManager goTo={setPage} />}
           {COLLECTIONS.filter((c) => LIST_PAGES.includes(c.key)).map((c) => page === c.key && <CollectionManager key={c.key} config={c} />)}
+          </>}
         </main>
       </div>
       <ToastHost />
