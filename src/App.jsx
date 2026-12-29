@@ -10,6 +10,7 @@ import { Dashboard } from './pages/Dashboard.jsx';
 import { ServicesDoctors } from './pages/ServicesDoctors.jsx';
 import { HospitalsManager } from './pages/HospitalsManager.jsx';
 import { Bookings } from './pages/Bookings.jsx';
+import { BookingAnalytics } from './pages/BookingAnalytics.jsx';
 import { GalleryManager } from './pages/GalleryManager.jsx';
 import { Icon } from './icons.jsx';
 import { ToastHost } from './toast.jsx';
@@ -119,6 +120,7 @@ const NAV_GROUPS = [
     title: 'Patient requests',
     items: [
       { key: 'bookings', label: 'Bookings & Enquiries', icon: 'inbox', desc: 'Appointments & call-backs' },
+      { key: 'analytics', label: 'Booking Analytics', icon: 'activity', desc: 'Charts & trends' },
     ],
   },
   {
@@ -148,14 +150,17 @@ const NAV_GROUPS = [
 const HOSPITAL_NAV = [
   {
     title: 'Patient requests',
-    items: [{ key: 'bookings', label: 'Bookings & Enquiries', icon: 'inbox', desc: 'Your hospital’s requests' }],
+    items: [
+      { key: 'bookings', label: 'Bookings & Enquiries', icon: 'inbox', desc: 'Your hospital’s requests' },
+      { key: 'analytics', label: 'Booking Analytics', icon: 'activity', desc: 'Charts & trends' },
+    ],
   },
   {
     title: 'Account',
     items: [{ key: 'password', label: 'Change password', icon: 'settings', desc: 'Your login' }],
   },
 ];
-const HOSPITAL_PAGES = ['bookings', 'password'];
+const HOSPITAL_PAGES = ['bookings', 'analytics', 'password'];
 
 // Old page keys that now live inside another screen.
 const ALIASES = { doctors: 'services-doctors', specialities: 'services-doctors', locations: 'hospitals' };
@@ -311,11 +316,13 @@ export default function App() {
           {hospital ? (
             <>
               {shown === 'bookings' && <Bookings onCount={setNewRequests} canDelete={false} />}
+              {shown === 'analytics' && <BookingAnalytics hospitalLogin={hospital} goTo={setPage} />}
               {shown === 'password' && <ChangePasswordCard title="Change your password" />}
             </>
           ) : <>
           {page === 'dashboard' && <Dashboard goTo={setPage} />}
           {page === 'bookings' && <Bookings onCount={setNewRequests} />}
+          {page === 'analytics' && <BookingAnalytics goTo={setPage} />}
           {page === 'hospital-logins' && <HospitalLogins />}
           {page === 'website-content' && <WebsiteContent goTo={setPage} />}
           {page === 'pregnancy-content' && <WebsiteContent key="pregnancy" homepageSection="pregnancy" goTo={setPage} initialCategory="" focusSlugs={['kochi-tharattazhaku', 'kochi-wow-mom', 'kochi-water-birthing-suite']} />}
